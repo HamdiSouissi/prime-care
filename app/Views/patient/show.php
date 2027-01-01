@@ -7,8 +7,8 @@ $contacts = is_array($contacts ?? null) ? $contacts : [];
 $canUpdate = (bool) ($canUpdate ?? can('patient', 'update'));
 $canManageContacts = (bool) ($canManageContacts ?? can('patient', 'manage_contacts'));
 
-$firstName = (string) ($patient['first_name'] ?? 'Henri');
-$lastName = (string) ($patient['last_name'] ?? 'Benali');
+$firstName = (string) ($patient['first_name'] ?? '');
+$lastName = (string) ($patient['last_name'] ?? '');
 $fullName = trim($firstName . ' ' . $lastName);
 $age = isset($patient['birth_date']) ? calculate_age((string) $patient['birth_date']) : 84;
 ?>
@@ -225,6 +225,21 @@ $age = isset($patient['birth_date']) ? calculate_age((string) $patient['birth_da
           <div class="pc-field">
             <label class="pc-label" for="p_last_name">Nom</label>
             <input type="text" id="p_last_name" name="last_name" class="pc-input" value="<?= e($lastName) ?>" required>
+          </div>
+        </div>
+
+        <div class="pc-module-grid pc-module-grid--2col">
+          <div class="pc-field">
+            <label class="pc-label" for="p_gender">Civilité</label>
+            <select id="p_gender" name="gender" class="pc-input">
+              <?php foreach (['M' => 'M.', 'F' => 'Mme', 'O' => 'Sans civilité'] as $value => $label): ?>
+                <option value="<?= $value ?>"<?= ($patient['gender'] ?? 'O') === $value ? ' selected' : '' ?>><?= $label ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="pc-field">
+            <label class="pc-label" for="p_address">Adresse du domicile</label>
+            <input type="text" id="p_address" name="address" class="pc-input" value="<?= e((string) ($patient['address'] ?? '')) ?>">
           </div>
         </div>
 

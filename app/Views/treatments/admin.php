@@ -25,7 +25,7 @@ $prescriptions = is_array($prescriptions ?? null) ? $prescriptions : [];
               <div class="text-headline"><?= e((string) $rx['medication_name']) ?></div>
               <div class="text-caption text-muted">
                 <?= e((string) ($rx['dci'] ?? '')) ?> · <?= e((string) $rx['form']) ?>
-                <?= !empty($rx['as_needed']) ? ' · Si besoin (min ' . (int) $rx['min_interval_h'] . 'h)' : '' ?>
+                <?= !empty($rx['as_needed']) ? ' · Si besoin (min ' . (int) $rx['min_interval_h'] . 'h' . (!empty($rx['max_per_day']) ? ', max ' . (int) $rx['max_per_day'] . '/24h' : '') . ')' : '' ?>
               </div>
             </div>
             <button type="submit" class="pc-btn pc-btn--primary pc-btn--sm">Mettre à jour</button>
@@ -52,6 +52,19 @@ $prescriptions = is_array($prescriptions ?? null) ? $prescriptions : [];
               >
             </div>
           </div>
+
+          <?php if (!empty($rx['as_needed'])): ?>
+            <div class="pc-grid-3">
+              <div class="pc-field">
+                <label class="pc-label">Intervalle minimal (heures)</label>
+                <input type="number" name="min_interval_h" value="<?= (int) $rx['min_interval_h'] ?>" min="1" max="72" class="pc-input font-mono">
+              </div>
+              <div class="pc-field">
+                <label class="pc-label">Maximum par 24 h</label>
+                <input type="number" name="max_per_day" value="<?= e((string) ($rx['max_per_day'] ?? '')) ?>" min="1" max="24" class="pc-input font-mono">
+              </div>
+            </div>
+          <?php endif; ?>
 
           <input type="hidden" name="dose_mode" value="<?= e((string) $rx['dose_mode']) ?>">
           <input type="hidden" name="is_active" value="<?= (int) $rx['is_active'] ?>">
@@ -135,6 +148,17 @@ $prescriptions = is_array($prescriptions ?? null) ? $prescriptions : [];
           <input type="checkbox" name="as_needed" value="1">
           <span>Prise « Si besoin »</span>
         </label>
+      </div>
+
+      <div class="pc-grid-3">
+        <div class="pc-field">
+          <label class="pc-label" for="new-rx-interval">Si besoin : intervalle minimal (heures)</label>
+          <input type="number" name="min_interval_h" id="new-rx-interval" value="6" min="1" max="72" class="pc-input font-mono">
+        </div>
+        <div class="pc-field">
+          <label class="pc-label" for="new-rx-max">Si besoin : maximum par 24 h</label>
+          <input type="number" name="max_per_day" id="new-rx-max" min="1" max="24" class="pc-input font-mono" placeholder="Selon l’ordonnance">
+        </div>
       </div>
 
       <button type="submit" class="pc-btn pc-btn--primary">Créer la prescription</button>

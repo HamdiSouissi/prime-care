@@ -14,7 +14,7 @@ $userRole = (string) ($userRole ?? 'viewer');
 $editorName = (string) ($editorName ?? 'Responsable');
 $editedAtLocal = (string) ($editedAtLocal ?? '');
 
-$patientName = trim(($patient['first_name'] ?? 'Henri') . ' ' . ($patient['last_name'] ?? 'Benali'));
+$patientName = trim(($patient['first_name'] ?? '') . ' ' . ($patient['last_name'] ?? ''));
 $patientAge = isset($patient['birth_date']) ? calculate_age((string) $patient['birth_date']) : 84;
 $diabetesType = (string) ($patient['diabetes_type'] ?? 'Diabète de type 2');
 $fastingMin = number_format((float) ($patient['target_glycemia_fasting_min'] ?? 0.80), 2, ',', ' ');

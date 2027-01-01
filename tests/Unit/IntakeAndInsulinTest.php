@@ -129,7 +129,10 @@ final class IntakeAndInsulinTest
         )->fetchColumn();
 
         if ($asNeededRxId > 0) {
-            $t1Utc = '2026-11-14 10:00:00'; // 11h00 Paris
+            // Demain : toujours après les prises de démonstration, datées par rapport à aujourd'hui
+            $day = $nowUtc->modify('+2 days')->format('Y-m-d');
+            $t1Utc = $day . ' 10:00:00';
+            $expectedNext = str_replace(':', 'h', \App\Services\ScheduleService::utcToLocalParis($day . ' 16:00:00', 'H:i'));
             $firstAsNeeded = IntakeService::giveAsNeeded($asNeededRxId, 3, [
                 'reason' => 'Douleur genou',
                 'comment' => 'Première prise',
@@ -139,8 +142,8 @@ final class IntakeAndInsulinTest
                 'E2 Prise « si besoin »: première prise de Paracétamol 1 g acceptée (201)'
             );
 
-            // Second attempt 2 hours later (12:00 UTC = 13h00 Paris), before min_interval_h = 6h (next allowed: 16:00 UTC = 17h00 Paris)
-            $t2Utc = '2026-11-14 12:00:00';
+            // Second attempt 2 hours later (12:00 UTC), before min_interval_h = 6h (next allowed: 16:00 UTC)
+            $t2Utc = $day . ' 12:00:00';
             $secondAsNeeded = IntakeService::giveAsNeeded($asNeededRxId, 3, [
                 'reason' => 'Douleur persistante',
             ], $t2Utc);
@@ -148,9 +151,9 @@ final class IntakeAndInsulinTest
                 $secondAsNeeded['ok'] === false
                 && $secondAsNeeded['http_status'] === 422
                 && ($secondAsNeeded['code'] ?? '') === 'MIN_INTERVAL_VIOLATION'
-                && ($secondAsNeeded['next_allowed_local'] ?? '') === '17h00'
-                && str_contains($secondAsNeeded['message'], '17h00'),
-                'E2 Prise « si besoin »: seconde prise avant min_interval_h retourne 422 MIN_INTERVAL_VIOLATION avec prochaine prise à 17h00'
+                && ($secondAsNeeded['next_allowed_local'] ?? '') === $expectedNext
+                && str_contains($secondAsNeeded['message'], $expectedNext),
+                'E2 Prise « si besoin »: seconde prise avant min_interval_h retourne 422 MIN_INTERVAL_VIOLATION avec l’heure de la prochaine prise'
             );
         }
     }

@@ -79,6 +79,7 @@ final class PatientController extends Controller
             'first_name' => (string) $request->input('first_name'),
             'last_name' => (string) $request->input('last_name'),
             'birth_date' => (string) $request->input('birth_date'),
+            'gender' => in_array($request->input('gender'), ['M', 'F', 'O'], true) ? (string) $request->input('gender') : (string) ($before['gender'] ?? 'O'),
             'address' => (string) $request->input('address', (string) ($before['address'] ?? '')),
             'access_code' => $accessCode,
             'ssn_masked' => (string) $request->input('ssn_masked', (string) ($before['ssn_masked'] ?? '')),

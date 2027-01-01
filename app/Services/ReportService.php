@@ -109,8 +109,8 @@ final class ReportService
         $pStmt->execute(['pid' => $patientId]);
         $patient = $pStmt->fetch(PDO::FETCH_ASSOC) ?: [
             'id' => 1,
-            'first_name' => 'Henri',
-            'last_name' => 'Benali',
+            'first_name' => '',
+            'last_name' => '',
             'birth_date' => '1942-05-12',
             'diabetes_type' => 'Diabète de type 2',
             'target_glycemia_fasting_min' => 0.80,

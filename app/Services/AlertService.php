@@ -304,7 +304,7 @@ final class AlertService
                 'source_id' => $measureId,
                 'dedupe_key' => "vital_critical:{$typeId}:{$measureId}",
                 'title' => "{$typeLabel} critique : {$valStr} {$unit}",
-                'message' => "Valeur critique enregistrée pour M. Henri Benali ({$typeLabel} : {$valStr} {$unit}). Intervention et contrôle immédiats requis.",
+                'message' => "Valeur critique enregistrée pour " . patient_name() . " ({$typeLabel} : {$valStr} {$unit}). Intervention et contrôle immédiats requis.",
                 'target_url' => '/health/' . $typeCode,
                 'recipient_user_ids' => $adminsAndCoords,
                 'created_by' => $recordedBy,

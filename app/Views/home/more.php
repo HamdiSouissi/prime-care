@@ -174,7 +174,7 @@ $openAlertsCount = AlertService::countOpenAlerts(1);
       </span>
       <div class="pc-list-body">
         <div class="pc-list-title">Fiche patient &amp; Contacts d’urgence</div>
-        <div class="pc-list-subtitle">M. Henri Benali · Protocole d’hypoglycémie</div>
+        <div class="pc-list-subtitle"><?= e(patient_name()) ?> · Protocole d’hypoglycémie</div>
       </div>
       <span class="pc-list-chevron"><?= icon('chevron-right', '', 18) ?></span>
     </a>

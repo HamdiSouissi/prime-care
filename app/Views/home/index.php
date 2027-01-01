@@ -12,8 +12,8 @@ $role = (string) ($userRole ?? ($user['role'] ?? 'caregiver'));
 $firstName = (string) ($user['first_name'] ?? 'Équipe');
 $lastName = (string) ($user['last_name'] ?? '');
 
-$patientFirst = (string) ($patient['first_name'] ?? 'Henri');
-$patientLast = (string) ($patient['last_name'] ?? 'Benali');
+$patientFirst = (string) ($patient['first_name'] ?? '');
+$patientLast = (string) ($patient['last_name'] ?? '');
 $patientName = trim($patientFirst . ' ' . $patientLast);
 $patientAge = isset($patient['birth_date']) ? calculate_age((string) $patient['birth_date']) : 84;
 $diabetesType = (string) ($patient['diabetes_type'] ?? 'Diabète de type 2');
@@ -228,7 +228,7 @@ $homeApexConfig = [
     <?php if (!$gdprAccepted): ?>
       <div class="pc-gdpr-notice mb-3" id="pc-gdpr-notice">
         <div class="text-caption mb-2">
-          <strong>Information RGPD (Pointage) :</strong> Lors du pointage uniquement, votre position ponctuelle ou le scan du QR code du domicile est vérifié afin d’attester la présence auprès de M. Henri Benali (aucun suivi en continu). Conservation limitée à la durée légale de gestion des heures.
+          <strong>Information RGPD (Pointage) :</strong> Lors du pointage uniquement, votre position ponctuelle ou le scan du QR code du domicile est vérifié afin d’attester la présence auprès de <?= e(patient_name()) ?> (aucun suivi en continu). Conservation limitée à la durée légale de gestion des heures.
         </div>
         <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" data-accept-gdpr-btn>
           <?= icon('check', '', 14) ?>
@@ -348,7 +348,7 @@ $homeApexConfig = [
         <div class="pc-gdpr-notice">
           <p class="text-subhead font-semibold mb-1">Traitement ponctuel des données de présence</p>
           <p class="text-caption text-muted">
-            Conformément au RGPD, l’application Prime Care vérifie votre présence au domicile de M. Henri Benali <strong>uniquement à l’instant précis où vous pointez</strong> votre arrivée ou votre départ (par position GPS ponctuelle ou scan du QR code de l’entrée).
+            Conformément au RGPD, l’application Prime Care vérifie votre présence au domicile de <?= e(patient_name()) ?> <strong>uniquement à l’instant précis où vous pointez</strong> votre arrivée ou votre départ (par position GPS ponctuelle ou scan du QR code de l’entrée).
           </p>
           <ul class="text-caption text-muted mt-2 pc-stack gap-1">
             <li>• Aucun suivi géolocalisé en continu n’est effectué pendant ou en dehors de vos gardes.</li>
@@ -430,7 +430,7 @@ $homeApexConfig = [
 
         <div>
           <label class="pc-label" for="declared-reason">Motif de l’oubli (obligatoire)</label>
-          <textarea id="declared-reason" name="reason" class="pc-input" rows="2" placeholder="Ex. : Soin urgent dès mon arrivée auprès de M. Benali..." required></textarea>
+          <textarea id="declared-reason" name="reason" class="pc-input" rows="2" placeholder="Ex. : Soin urgent dès mon arrivée auprès de <?= e(patient_name(null, true)) ?>..." required></textarea>
         </div>
 
         <p class="text-caption text-muted">

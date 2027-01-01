@@ -87,7 +87,8 @@ $canDelete = !empty($canDelete);
           <div class="pc-doc-viewer__pdf-stamp">
             <div>
               <div class="text-caption text-muted uppercase">Patient</div>
-              <div class="text-subhead font-bold">M. Henri BENALI (né le 12/05/1942)</div>
+              <?php $docPatient = current_patient(); ?>
+              <div class="text-subhead font-bold"><?= e(patient_name($docPatient)) ?><?= !empty($docPatient['birth_date']) ? ' (' . (($docPatient['gender'] ?? '') === 'F' ? 'née' : 'né') . ' le ' . e(date('d/m/Y', (int) strtotime((string) $docPatient['birth_date']))) . ')' : '' ?></div>
             </div>
             <div class="text-right">
               <div class="text-caption text-muted uppercase">Date de l’acte</div>

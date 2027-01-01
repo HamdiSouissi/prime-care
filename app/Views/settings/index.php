@@ -62,7 +62,7 @@ $qrSvg = (string) ($homeQrSvg ?? ($qrSvg ?? ''));
           <?= icon('user', '', 20) ?>
         </span>
         <div class="pc-group__body">
-          <div class="pc-group__label">Fiche patient — <?= e(trim((string) ($patient['first_name'] ?? 'Henri') . ' ' . (string) ($patient['last_name'] ?? 'Benali'))) ?></div>
+          <div class="pc-group__label">Fiche patient — <?= e(patient_name($patient)) ?></div>
           <div class="pc-group__sub">Identité, protocole d’urgence, contacts médicaux et familiaux</div>
         </div>
         <span class="pc-group__chevron"><?= icon('chevron-right', '', 18) ?></span>
@@ -91,12 +91,8 @@ $qrSvg = (string) ($homeQrSvg ?? ($qrSvg ?? ''));
       <?= csrf_field() ?>
       <div class="pc-grid-3">
         <div class="pc-field">
-          <label class="pc-label" for="th-hypo-crit">Hypoglycémie critique (g/L)</label>
-          <input id="th-hypo-crit" type="number" step="0.01" name="threshold_hypo_critical" class="pc-input font-mono" value="<?= e(number_format((float) ($patient['threshold_hypo_critical'] ?? 0.54), 2, '.', '')) ?>" required>
-        </div>
-        <div class="pc-field">
           <label class="pc-label" for="th-hypo">Seuil d’hypoglycémie (g/L)</label>
-          <input id="th-hypo" type="number" step="0.01" name="threshold_hypo" class="pc-input font-mono" value="<?= e(number_format((float) ($patient['threshold_hypo'] ?? 0.70), 2, '.', '')) ?>" required>
+          <input id="th-hypo" type="number" step="0.01" name="threshold_hypo" class="pc-input font-mono" value="<?= e(number_format((float) ($patient['hypo_threshold_g_l'] ?? 0.70), 2, '.', '')) ?>" required>
         </div>
         <div class="pc-field">
           <label class="pc-label" for="th-fast-min">Cible à jeun min. (g/L)</label>
@@ -108,15 +104,11 @@ $qrSvg = (string) ($homeQrSvg ?? ($qrSvg ?? ''));
         </div>
         <div class="pc-field">
           <label class="pc-label" for="th-post-max">Cible post-prandiale max. (g/L)</label>
-          <input id="th-post-max" type="number" step="0.01" name="target_glycemia_postprandial_max" class="pc-input font-mono" value="<?= e(number_format((float) ($patient['target_glycemia_postprandial_max'] ?? 1.80), 2, '.', '')) ?>" required>
+          <input id="th-post-max" type="number" step="0.01" name="target_glycemia_postprandial_max" class="pc-input font-mono" value="<?= e(number_format((float) ($patient['target_glycemia_postmeal_max'] ?? 1.80), 2, '.', '')) ?>" required>
         </div>
         <div class="pc-field">
           <label class="pc-label" for="th-hyper">Seuil d’hyperglycémie (g/L)</label>
-          <input id="th-hyper" type="number" step="0.01" name="threshold_hyper" class="pc-input font-mono" value="<?= e(number_format((float) ($patient['threshold_hyper'] ?? 2.50), 2, '.', '')) ?>" required>
-        </div>
-        <div class="pc-field">
-          <label class="pc-label" for="th-hyper-crit">Hyperglycémie critique (g/L)</label>
-          <input id="th-hyper-crit" type="number" step="0.01" name="threshold_hyper_critical" class="pc-input font-mono" value="<?= e(number_format((float) ($patient['threshold_hyper_critical'] ?? 3.00), 2, '.', '')) ?>" required>
+          <input id="th-hyper" type="number" step="0.01" name="threshold_hyper" class="pc-input font-mono" value="<?= e(number_format((float) ($patient['hyper_threshold_g_l'] ?? 2.50), 2, '.', '')) ?>" required>
         </div>
       </div>
       <button type="submit" class="pc-btn pc-btn--primary pc-btn--sm self-start">Enregistrer les seuils</button>
@@ -222,7 +214,7 @@ $qrSvg = (string) ($homeQrSvg ?? ($qrSvg ?? ''));
 
       <div class="pc-grid-2">
         <div class="pc-field">
-          <label class="pc-label" for="att-lat">Latitude GPS du domicile (M. Benali)</label>
+          <label class="pc-label" for="att-lat">Latitude GPS du domicile (<?= e(patient_name($patient, true)) ?>)</label>
           <input
             type="text"
             name="home_latitude"
@@ -234,7 +226,7 @@ $qrSvg = (string) ($homeQrSvg ?? ($qrSvg ?? ''));
         </div>
 
         <div class="pc-field">
-          <label class="pc-label" for="att-lon">Longitude GPS du domicile (M. Benali)</label>
+          <label class="pc-label" for="att-lon">Longitude GPS du domicile (<?= e(patient_name($patient, true)) ?>)</label>
           <input
             type="text"
             name="home_longitude"
@@ -304,7 +296,7 @@ $qrSvg = (string) ($homeQrSvg ?? ($qrSvg ?? ''));
       </div>
       <div class="flex-1 min-w-0 pc-stack gap-2">
         <div class="text-subhead font-bold">
-          QR code signé du domicile · <?= e((string) ($qrToken['label'] ?? 'Domicile M. Benali')) ?>
+          QR code signé du domicile · <?= e((string) ($qrToken['label'] ?? 'Domicile ' . patient_name($patient))) ?>
         </div>
         <p class="text-caption text-muted">
           À imprimer et afficher dans l’entrée du domicile (Créteil). Signé par HMAC-SHA256 et révocable à tout moment.

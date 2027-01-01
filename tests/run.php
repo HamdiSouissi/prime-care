@@ -98,6 +98,7 @@ prepareTestDatabase();
 use Tests\Integration\RoutesSmokeTest;
 use Tests\Unit\AuthTest;
 use Tests\Unit\CsrfTest;
+use Tests\Unit\DeliveryFixesTest;
 use Tests\Unit\EditWindowHandoverMealTest;
 use Tests\Unit\HelperEscapeTest;
 use Tests\Unit\IntakeAndInsulinTest;
@@ -146,6 +147,7 @@ $suites = [
     'IntakeService & InsulinService (Statuts, Anti-double-prise 409, Grille responsable)' => [IntakeAndInsulinTest::class, 'run'],
     'EditWindowService, MealService, HandoverService & QrCodeService' => [EditWindowHandoverMealTest::class, 'run'],
     'Phase 3 — Planning, Pointage, Heures (DST/Fériés), Alertes & Web Push VAPID' => [Phase3Test::class, 'run'],
+    'Correctifs avant remise client' => [DeliveryFixesTest::class, 'run'],
     'Phase 4 — Documents, Rapports, Exports CSV, Audit, RGPD, Production & Sécurité' => [Phase4Test::class, 'run'],
     'HTTP Routes & API Smoke Test (D1 + Phase 2 + Phase 3 + Phase 4)' => [RoutesSmokeTest::class, 'run'],
 ];

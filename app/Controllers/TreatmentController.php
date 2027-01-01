@@ -338,6 +338,7 @@ final class TreatmentController extends Controller
         $endsOnRx = $request->input('ends_on_rx') ? 1 : 0;
         $asNeeded = $request->input('as_needed') ? 1 : 0;
         $minIntervalH = $asNeeded ? max(1, (int) $request->input('min_interval_h', 6)) : null;
+        $maxPerDay = $asNeeded ? min(24, max(0, (int) $request->input('max_per_day', 0))) : 0;
 
         $insulinKindRaw = trim((string) $request->input('insulin_kind', ''));
         $insulinKind = in_array($insulinKindRaw, ['rapide', 'lente'], true) ? $insulinKindRaw : null;
@@ -369,11 +370,11 @@ final class TreatmentController extends Controller
         $ins = $pdo->prepare(
             'INSERT INTO `prescriptions`
              (`patient_id`, `medication_id`, `dose`, `unit`, `start_date`, `end_date`, `ends_on_rx`, `days_mask`,
-              `as_needed`, `min_interval_h`, `insulin_kind`, `dose_mode`, `correction_table`, `instructions`,
+              `as_needed`, `min_interval_h`, `max_per_day`, `insulin_kind`, `dose_mode`, `correction_table`, `instructions`,
               `document_path`, `document_mime`, `document_original_name`, `is_active`, `created_at`, `updated_at`, `created_by`)
              VALUES
              (1, :med_id, :dose, :unit, :start_date, :end_date, :ends_on_rx, \'1,2,3,4,5,6,7\',
-              :as_needed, :min_int, :insulin_kind, :dose_mode, :corr, :instructions,
+              :as_needed, :min_int, :max_day, :insulin_kind, :dose_mode, :corr, :instructions,
               :doc_path, :doc_mime, :doc_orig, 1, :created_at, :updated_at, :by)'
         );
         $ins->execute([
@@ -385,6 +386,7 @@ final class TreatmentController extends Controller
             'ends_on_rx' => $endsOnRx,
             'as_needed' => $asNeeded,
             'min_int' => $minIntervalH,
+            'max_day' => $maxPerDay > 0 ? $maxPerDay : null,
             'insulin_kind' => $insulinKind,
             'dose_mode' => $doseMode,
             'corr' => $correctionJson,
@@ -473,9 +475,19 @@ final class TreatmentController extends Controller
             }
         }
 
+        $minIntervalH = $rx['min_interval_h'];
+        $maxPerDay = $rx['max_per_day'];
+        if ((int) $rx['as_needed'] === 1) {
+            $minIntervalH = max(1, (int) $request->input('min_interval_h', (string) $minIntervalH));
+            $maxInput = min(24, max(0, (int) $request->input('max_per_day', (string) $maxPerDay)));
+            $maxPerDay = $maxInput > 0 ? $maxInput : null;
+        }
+
         $upd = $pdo->prepare(
             'UPDATE `prescriptions`
              SET `dose` = :dose,
+                 `min_interval_h` = :min_int,
+                 `max_per_day` = :max_day,
                  `unit` = :unit,
                  `dose_mode` = :dose_mode,
                  `correction_table` = :corr,
@@ -485,6 +497,8 @@ final class TreatmentController extends Controller
         );
         $upd->execute([
             'dose' => $dose,
+            'min_int' => $minIntervalH,
+            'max_day' => $maxPerDay,
             'unit' => $unit,
             'dose_mode' => $doseMode,
             'corr' => $correctionJson,
@@ -533,6 +547,8 @@ final class TreatmentController extends Controller
             'dose_mode' => $doseMode,
             'correction_table' => $correctionJson,
             'is_active' => $isActive,
+            'min_interval_h' => $minIntervalH,
+            'max_per_day' => $maxPerDay,
             'regenerated_intakes' => $regen,
         ], 1, $userId);
 
