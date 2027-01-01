@@ -127,7 +127,7 @@ export function initMedical() {
     let label = 'Normal (dans la cible)';
     if (critLow !== null && num < critLow) {
       statusClass = 'pc-live-eval--critical';
-      label = code === 'glycemia' ? 'CRITIQUE BAS : Hypoglycémie (< 0,70 g/L)' : 'CRITIQUE BAS';
+      label = code === 'glycemia' ? `CRITIQUE BAS : Hypoglycémie (< ${critLow.toFixed(2).replace('.', ',')} g/L)` : 'CRITIQUE BAS';
     } else if (critHigh !== null && num > critHigh) {
       statusClass = 'pc-live-eval--critical';
       label = code === 'glycemia' ? 'CRITIQUE HAUT : Hyperglycémie (> 2,50 g/L)' : 'CRITIQUE HAUT';

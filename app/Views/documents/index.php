@@ -14,7 +14,7 @@ $canManage = !empty($canManage);
 <section class="pc-card pc-hero-card mb-3" aria-labelledby="docs-hero-title">
   <div class="flex items-center justify-between gap-3 flex-wrap">
     <div>
-      <div class="text-caption uppercase tracking-wide opacity-80">Dossier médical · M. Henri Benali</div>
+      <div class="text-caption uppercase tracking-wide opacity-80">Dossier médical · <?= e(patient_name()) ?></div>
       <h2 class="text-title-2 mt-1" id="docs-hero-title">Documents médicaux &amp; Ordonnances</h2>
       <p class="text-caption opacity-85 mt-1">
         Ordonnances reliées aux prescriptions, comptes rendus hospitaliers, analyses biologiques (HbA1c), courriers et imagerie.

@@ -34,7 +34,7 @@ final class MailService
             . '<div style="background:#FFFFFF;padding:8px 16px;border-radius:14px;display:inline-block;">'
             . '<img src="' . htmlspecialchars($logoPngUrl, ENT_QUOTES, 'UTF-8') . '" alt="PRIME CARE" width="160" style="height:auto;display:block;">'
             . '</div>'
-            . '<div style="color:rgba(255,255,255,0.82);font-size:12px;margin-top:10px;">Suivi de soins à domicile · M. Henri Benali</div>'
+            . '<div style="color:rgba(255,255,255,0.82);font-size:12px;margin-top:10px;">Suivi de soins à domicile · ' . htmlspecialchars(patient_name(), ENT_QUOTES, 'UTF-8') . '</div>'
             . '</div>'
             . '<div style="padding:28px;">'
             . $bodyHtml

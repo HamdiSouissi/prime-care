@@ -168,45 +168,39 @@ final class SettingsController extends Controller
         $this->authorize('settings', 'update');
 
         $pdo = Database::connection();
-        $hypoCrit = max(0.30, min(0.80, (float) str_replace(',', '.', (string) $request->input('threshold_hypo_critical', '0.54'))));
-        $hypo = max($hypoCrit, min(1.00, (float) str_replace(',', '.', (string) $request->input('threshold_hypo', '0.70'))));
-        $fastMin = max($hypo, min(1.40, (float) str_replace(',', '.', (string) $request->input('target_glycemia_fasting_min', '0.80'))));
-        $fastMax = max($fastMin, min(2.00, (float) str_replace(',', '.', (string) $request->input('target_glycemia_fasting_max', '1.30'))));
-        $postMax = max($fastMax, min(2.50, (float) str_replace(',', '.', (string) $request->input('target_glycemia_postprandial_max', '1.80'))));
-        $hyper = max($postMax, min(3.50, (float) str_replace(',', '.', (string) $request->input('threshold_hyper', '2.50'))));
-        $hyperCrit = max($hyper, min(5.00, (float) str_replace(',', '.', (string) $request->input('threshold_hyper_critical', '3.00'))));
+        $read = static fn(string $key, string $default): float => (float) str_replace(',', '.', (string) $request->input($key, $default));
+        $hypo = max(0.40, min(1.00, $read('threshold_hypo', '0.70')));
+        $fastMin = max($hypo, min(1.40, $read('target_glycemia_fasting_min', '0.80')));
+        $fastMax = max($fastMin, min(2.00, $read('target_glycemia_fasting_max', '1.30')));
+        $postMax = max($fastMax, min(2.50, $read('target_glycemia_postprandial_max', '1.80')));
+        $hyper = max($postMax, min(3.50, $read('threshold_hyper', '2.50')));
+        $now = gmdate('Y-m-d H:i:s');
 
         $stmt = $pdo->prepare(
             'UPDATE `patients`
-             SET `threshold_hypo_critical` = :hc,
-                 `threshold_hypo` = :h,
+             SET `hypo_threshold_g_l` = :h,
                  `target_glycemia_fasting_min` = :fmin,
                  `target_glycemia_fasting_max` = :fmax,
-                 `target_glycemia_postprandial_max` = :pmax,
-                 `threshold_hyper` = :hy,
-                 `threshold_hyper_critical` = :hyc,
+                 `target_glycemia_postmeal_max` = :pmax,
+                 `hyper_threshold_g_l` = :hy,
                  `updated_at` = :u
              WHERE `id` = 1'
         );
-        $stmt->execute([
-            'hc' => $hypoCrit,
-            'h' => $hypo,
-            'fmin' => $fastMin,
-            'fmax' => $fastMax,
-            'pmax' => $postMax,
-            'hy' => $hyper,
-            'hyc' => $hyperCrit,
-            'u' => gmdate('Y-m-d H:i:s'),
-        ]);
+        $stmt->execute(['h' => $hypo, 'fmin' => $fastMin, 'fmax' => $fastMax, 'pmax' => $postMax, 'hy' => $hyper, 'u' => $now]);
+
+        // Les saisies de glycémie sont évaluées avec ces mêmes seuils
+        $pdo->prepare(
+            'UPDATE `measure_types`
+             SET `crit_low` = :cl, `low` = :lo, `high` = :hi, `crit_high` = :ch, `updated_at` = :u
+             WHERE `patient_id` = 1 AND `code` = \'glycemia\''
+        )->execute(['cl' => $hypo, 'lo' => $fastMin, 'hi' => $postMax, 'ch' => $hyper, 'u' => $now]);
 
         AuditService::record('settings.update', 'patients', 1, null, [
-            'threshold_hypo_critical' => $hypoCrit,
-            'threshold_hypo' => $hypo,
+            'hypo_threshold_g_l' => $hypo,
             'target_glycemia_fasting_min' => $fastMin,
             'target_glycemia_fasting_max' => $fastMax,
-            'target_glycemia_postprandial_max' => $postMax,
-            'threshold_hyper' => $hyper,
-            'threshold_hyper_critical' => $hyperCrit,
+            'target_glycemia_postmeal_max' => $postMax,
+            'hyper_threshold_g_l' => $hyper,
         ], 1, Auth::id());
 
         Session::flash('success', 'Seuils glycémiques par moment de la journée enregistrés.');
@@ -352,8 +346,8 @@ final class SettingsController extends Controller
     {
         $this->authorize('settings', 'update');
 
-        $label = trim((string) $request->input('label', 'Domicile M. Henri Benali'));
-        AttendanceService::regenerateQrToken(Auth::id() ?? 1, 1, $label !== '' ? $label : 'Domicile M. Henri Benali');
+        $label = trim((string) $request->input('label', ''));
+        AttendanceService::regenerateQrToken(Auth::id() ?? 1, 1, $label !== '' ? $label : 'Domicile ' . patient_name());
 
         Session::flash('success', 'Nouveau QR code du domicile généré. L’ancien code a été révoqué immédiatement.');
         return $this->redirect('/settings');
@@ -370,7 +364,7 @@ final class SettingsController extends Controller
         $qrSvg = QrCodeService::renderSvg((string) $activeQrToken['qr_payload'], 320);
 
         return $this->view('settings/qr-print', [
-            'pageTitle' => 'QR Code Pointage Domicile — M. Henri Benali',
+            'pageTitle' => 'QR Code Pointage Domicile — ' . patient_name(),
             'activeQrToken' => $activeQrToken,
             'qrSvg' => $qrSvg,
         ], 'print');

@@ -146,8 +146,9 @@ final class AttendanceService
      *
      * @return array<string, mixed>
      */
-    public static function regenerateQrToken(int $actorId, int $patientId = 1, string $label = 'Domicile M. Henri Benali'): array
+    public static function regenerateQrToken(int $actorId, int $patientId = 1, string $label = ''): array
     {
+        $label = $label !== '' ? $label : 'Domicile ' . patient_name();
         $pdo = Database::connection();
         $now = gmdate('Y-m-d H:i:s');
 

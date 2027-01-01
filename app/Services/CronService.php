@@ -361,7 +361,7 @@ final class CronService
             }
             $name = trim($adm['first_name'] . ' ' . $adm['last_name']);
             $subject = "[Prime Care] Synthèse quotidienne du {$todayLocal}";
-            $html = '<h2 style="margin:0 0 12px;font-size:18px;color:#0A1633;">Synthèse quotidienne — M. Henri Benali</h2>'
+            $html = '<h2 style="margin:0 0 12px;font-size:18px;color:#0A1633;">Synthèse quotidienne — ' . htmlspecialchars(patient_name(), ENT_QUOTES, 'UTF-8') . '</h2>'
                 . '<p style="margin:0 0 16px;color:#334155;font-size:14px;">Bonjour ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . ', voici le point de situation du ' . $todayLocal . ' :</p>'
                 . '<ul style="margin:0 0 20px;padding-left:20px;color:#1E293B;font-size:14px;line-height:1.6;">'
                 . '<li><strong>Alertes ouvertes :</strong> ' . $openCount . '</li>'

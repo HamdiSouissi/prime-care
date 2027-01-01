@@ -25,7 +25,7 @@ $qrSvg = (string) ($qrSvg ?? '');
 
     <h1 class="text-title-1 mt-3">Pointage d’équipe à domicile</h1>
     <p class="text-subhead text-muted">
-      Domicile de <strong>M. Henri Benali</strong> · 14 avenue de la République, 94000 Créteil
+      Domicile de <strong><?= e(patient_name($patient = current_patient())) ?></strong><?= !empty($patient['address']) ? ' · ' . e((string) $patient['address']) : '' ?>
     </p>
 
     <div class="pc-qr-print-frame">

@@ -577,6 +577,33 @@ final class IntakeService
                 ];
             }
 
+            $clientUuid = isset($payload['client_uuid']) && trim((string) $payload['client_uuid']) !== ''
+                ? substr(trim((string) $payload['client_uuid']), 0, 36)
+                : null;
+
+            if ($clientUuid !== null) {
+                $dupStmt = $pdo->prepare('SELECT * FROM `medication_intakes` WHERE `client_uuid` = :cuuid AND `deleted_at` IS NULL LIMIT 1');
+                $dupStmt->execute(['cuuid' => $clientUuid]);
+                $dupRow = $dupStmt->fetch(PDO::FETCH_ASSOC);
+                if ($dupRow) {
+                    return [
+                        'ok' => true,
+                        'http_status' => 200,
+                        'message' => 'Prise « si besoin » déjà synchronisée (idempotente).',
+                        'data' => [
+                            'id' => (int) $dupRow['id'],
+                            'client_uuid' => $clientUuid,
+                            'prescription_id' => (int) $dupRow['prescription_id'],
+                            'status' => (string) $dupRow['status'],
+                            'given_at' => (string) $dupRow['given_at'],
+                            'given_dose' => (float) $dupRow['given_dose'],
+                            'reason' => (string) $dupRow['reason'],
+                            'idempotent' => true,
+                        ],
+                    ];
+                }
+            }
+
             $minIntervalH = isset($rx['min_interval_h']) && (int) $rx['min_interval_h'] > 0
                 ? (int) $rx['min_interval_h']
                 : 0;
@@ -625,6 +652,38 @@ final class IntakeService
                 }
             }
 
+            // Maximum sur 24 heures glissantes (prescription verrouillée par le SELECT ... FOR UPDATE)
+            $maxPerDay = (int) ($rx['max_per_day'] ?? 0);
+            if ($maxPerDay > 0) {
+                $countStmt = $pdo->prepare(
+                    'SELECT COUNT(*)
+                     FROM `medication_intakes`
+                     WHERE `prescription_id` = :rx_id
+                       AND `status` = \'given\'
+                       AND `deleted_at` IS NULL
+                       AND `given_at` > :from_at
+                       AND `given_at` <= :to_at'
+                );
+                $countStmt->execute([
+                    'rx_id' => $prescriptionId,
+                    'from_at' => $nowDt->sub(new DateInterval('PT24H'))->format('Y-m-d H:i:s'),
+                    'to_at' => $effectiveNowUtc,
+                ]);
+
+                if ((int) $countStmt->fetchColumn() >= $maxPerDay) {
+                    return [
+                        'ok' => false,
+                        'http_status' => 422,
+                        'code' => 'MAX_PER_DAY_REACHED',
+                        'message' => sprintf(
+                            'Maximum de %d prise(s) par 24 h atteint pour %s. Ne pas redonner sans avis médical.',
+                            $maxPerDay,
+                            (string) $rx['medication_name']
+                        ),
+                    ];
+                }
+            }
+
             $givenDose = isset($payload['given_dose']) && is_numeric($payload['given_dose'])
                 ? (float) $payload['given_dose']
                 : (float) $rx['dose'];
@@ -634,33 +693,6 @@ final class IntakeService
             $comment = isset($payload['comment']) && trim((string) $payload['comment']) !== ''
                 ? trim((string) $payload['comment'])
                 : null;
-            $clientUuid = isset($payload['client_uuid']) && trim((string) $payload['client_uuid']) !== ''
-                ? substr(trim((string) $payload['client_uuid']), 0, 36)
-                : null;
-
-            if ($clientUuid !== null) {
-                $dupStmt = $pdo->prepare('SELECT * FROM `medication_intakes` WHERE `client_uuid` = :cuuid AND `deleted_at` IS NULL LIMIT 1');
-                $dupStmt->execute(['cuuid' => $clientUuid]);
-                $dupRow = $dupStmt->fetch(PDO::FETCH_ASSOC);
-                if ($dupRow) {
-                    return [
-                        'ok' => true,
-                        'http_status' => 200,
-                        'message' => 'Prise « si besoin » déjà synchronisée (idempotente).',
-                        'data' => [
-                            'id' => (int) $dupRow['id'],
-                            'client_uuid' => $clientUuid,
-                            'prescription_id' => (int) $dupRow['prescription_id'],
-                            'status' => (string) $dupRow['status'],
-                            'given_at' => (string) $dupRow['given_at'],
-                            'given_dose' => (float) $dupRow['given_dose'],
-                            'reason' => (string) $dupRow['reason'],
-                            'idempotent' => true,
-                        ],
-                    ];
-                }
-            }
-
             $ins = $pdo->prepare(
                 'INSERT INTO `medication_intakes`
                  (`patient_id`, `client_uuid`, `prescription_id`, `prescription_time_id`, `scheduled_at`, `status`,

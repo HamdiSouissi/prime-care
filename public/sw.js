@@ -7,8 +7,8 @@
  * - Web Push VAPID listener (`push`) and notification click routing (`notificationclick`)
  */
 
-const STATIC_CACHE = 'prime-care-static-v4';
-const HTML_CACHE = 'prime-care-html-v4';
+const STATIC_CACHE = 'prime-care-static-v5';
+const HTML_CACHE = 'prime-care-html-v5';
 const OFFLINE_URL = '/offline.html';
 const OFFLINE_NAV_WHITELIST = ['/', '/today', '/journal'];
 

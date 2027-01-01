@@ -514,12 +514,7 @@ if (!function_exists('quick_add_context')) {
 
             // Deduce glycemia context from time of day
             $hour = (int) $nowLocal->format('G');
-            $deducedGlycemiaContext = match (true) {
-                $hour >= 5 && $hour <= 9 => 'fasting',
-                ($hour >= 11 && $hour <= 12) || ($hour >= 18 && $hour <= 19) => 'pre_meal',
-                ($hour >= 13 && $hour <= 15) || ($hour >= 20 && $hour <= 21) => 'post_meal',
-                default => 'bedtime',
-            };
+            $deducedGlycemiaContext = glycemia_context_for_hour($hour);
 
             $cached = [
                 'measure_types' => $measureTypes,
@@ -562,3 +557,56 @@ if (!function_exists('quick_add_context')) {
     }
 }
 
+if (!function_exists('glycemia_context_for_hour')) {
+    /**
+     * Contexte pré-sélectionné pour une glycémie selon l'heure locale (0–23).
+     */
+    function glycemia_context_for_hour(int $hour): string
+    {
+        return match (true) {
+            $hour >= 5 && $hour <= 9 => 'fasting',
+            $hour === 11 || $hour === 12 || $hour === 18 || $hour === 19 => 'pre_meal',
+            $hour === 10 || ($hour >= 13 && $hour <= 15) || $hour === 20 => 'post_meal',
+            $hour === 16 || $hour === 17 => 'routine',
+            default => 'bedtime',
+        };
+    }
+}
+
+if (!function_exists('current_patient')) {
+    /**
+     * Fiche du patient suivi (lue à chaque appel : elle peut changer dans la requête).
+     *
+     * @return array<string, mixed>
+     */
+    function current_patient(): array
+    {
+        try {
+            $stmt = \App\Core\Database::connection()->query('SELECT * FROM `patients` WHERE `id` = 1 LIMIT 1');
+            return $stmt !== false ? ($stmt->fetch(PDO::FETCH_ASSOC) ?: []) : [];
+        } catch (Throwable) {
+            return [];
+        }
+    }
+}
+
+if (!function_exists('patient_name')) {
+    /**
+     * « Mme Jeanne Martin », ou « Mme Martin » en version courte.
+     *
+     * @param array<string, mixed>|null $patient
+     */
+    function patient_name(?array $patient = null, bool $short = false): string
+    {
+        $patient ??= current_patient();
+        $civility = match ((string) ($patient['gender'] ?? '')) {
+            'M' => 'M.',
+            'F' => 'Mme',
+            default => '',
+        };
+        $first = $short ? '' : (string) ($patient['first_name'] ?? '');
+        $name = trim(implode(' ', array_filter([$civility, $first, (string) ($patient['last_name'] ?? '')])));
+
+        return trim((string) ($patient['last_name'] ?? '')) === '' ? 'le patient' : $name;
+    }
+}

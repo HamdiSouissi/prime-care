@@ -24,7 +24,7 @@ $openAlertsCount = isset($openAlertsCount) ? (int) $openAlertsCount : AlertServi
       <?php elseif ($isHome): ?>
         <a href="/patient" class="pc-navbar__patient-pill" aria-label="Fiche patient">
           <?= icon('heart-pulse', 20) ?>
-          <span>M. Benali</span>
+          <span><?= e(patient_name(null, true)) ?></span>
         </a>
       <?php endif; ?>
     </div>

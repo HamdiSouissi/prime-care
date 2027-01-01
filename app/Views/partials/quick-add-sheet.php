@@ -14,6 +14,15 @@ $asNeededList = $ctx['as_needed'] ?? [];
 $rotation = $ctx['insulin_rotation'] ?? ['suggested_code' => 'abdomen_g', 'suggested_label' => 'Abdomen gauche', 'last_label' => 'Aucun', 'sites' => []];
 $defaultMealType = (string) ($ctx['default_meal_type'] ?? 'lunch');
 $defaultGlyContext = (string) ($ctx['default_glycemia_context'] ?? 'fasting');
+$patient = is_array($ctx['patient'] ?? null) ? $ctx['patient'] : [];
+$hypoProtocol = trim((string) ($patient['hypo_protocol'] ?? ''));
+$hypoThreshold = (float) ($patient['hypo_threshold_g_l'] ?? 0.70);
+foreach ($measureTypes as $type) {
+    // Le seuil affiché est celui qui déclenche l'alerte à la saisie
+    if (($type['code'] ?? '') === 'glycemia' && $type['crit_low'] !== null) {
+        $hypoThreshold = (float) $type['crit_low'];
+    }
+}
 $nowLocalInput = \App\Services\ScheduleService::utcToLocalParis(gmdate('Y-m-d H:i:s'), 'Y-m-d\TH:i');
 ?>
 <!-- 1. Hub Saisie rapide (+) -->
@@ -190,13 +199,13 @@ $nowLocalInput = \App\Services\ScheduleService::utcToLocalParis(gmdate('Y-m-d H:
       <div id="measure-hypo-protocol" class="pc-alert-card pc-alert-card--critical is-hidden" role="alert">
         <div class="pc-alert-card__header">
           <?= icon('alert-triangle', '', 20) ?>
-          <strong>URGENCE HYPOGLYCÉMIE (&lt; 0,70 g/L)</strong>
+          <strong>URGENCE HYPOGLYCÉMIE (&lt; <?= e(number_format($hypoThreshold, 2, ',', ' ')) ?> g/L)</strong>
         </div>
-        <ol class="pc-alert-card__steps">
-          <li><strong>Resucrer immédiatement</strong> : 15 g de glucides rapides (3 morceaux de sucre ou 1 verre de jus de fruits 15 cL).</li>
-          <li>Mettre M. Benali au repos assis ou allongé. Ne rien donner par la bouche en cas de malaise.</li>
-          <li><strong>Contrôler la glycémie à +15 min</strong>. Si &lt; 0,70 g/L persiste ou signes neurologiques, appeler le <strong>15 (SAMU)</strong>.</li>
-        </ol>
+        <?php if ($hypoProtocol !== ''): ?>
+          <p class="pc-alert-card__steps"><?= nl2br(e($hypoProtocol), false) ?></p>
+        <?php else: ?>
+          <p class="pc-alert-card__steps">Aucun protocole enregistré pour <?= e(patient_name($patient)) ?>. Appelez le <strong>15 (SAMU)</strong> et le responsable.</p>
+        <?php endif; ?>
         <div class="flex gap-2 mt-2">
           <a href="tel:15" class="pc-btn pc-btn--danger pc-btn--sm">Appeler le 15</a>
           <a href="/patient" class="pc-btn pc-btn--ghost pc-btn--sm">Fiche d’urgence</a>
